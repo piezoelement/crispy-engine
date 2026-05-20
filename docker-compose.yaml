@@ -1,0 +1,53 @@
+services:
+  app:
+    build: ./app
+    container_name: app
+    networks:
+      - internal
+    restart: unless-stopped
+
+  nginx1:
+    image: docker.io/library/nginx:alpine
+    container_name: nginx1
+    ports:
+      - "8081:80"
+    volumes:
+      - ./nginx1.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - internal
+    depends_on:
+      - nginx2
+      - nginx3
+      - app
+    restart: unless-stopped
+
+  nginx2:
+    image: docker.io/library/nginx:alpine
+    container_name: nginx2
+    ports:
+      - "8082:80"
+    volumes:
+      - ./nginx2.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - internal
+    depends_on:
+      - nginx3
+      - app
+    restart: unless-stopped
+
+  nginx3:
+    image: docker.io/library/nginx:alpine
+    container_name: nginx3
+    ports:
+      - "8083:80"
+    volumes:
+      - ./nginx3.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - internal
+    depends_on:
+      - app
+    restart: unless-stopped
+
+networks:
+  internal:
+    driver: bridge
